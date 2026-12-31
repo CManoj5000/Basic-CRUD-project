@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 
 import com.example.demo.DTO.StudentDTO;
 import com.example.demo.Service.StudentService;
@@ -35,8 +37,8 @@ public class HomeController {
         return ResponseEntity.ok("Here is my About !");
     }
     @GetMapping("/students")
-    public ResponseEntity<List<StudentDTO>> students() {
-        return ResponseEntity.status(HttpStatus.OK).body(studentService.getAllStudents());
+    public Page<StudentDTO> students(Pageable pageable) {
+        return studentService.getAllStudents(pageable);
     }
     @GetMapping("/students/{id}")
     public ResponseEntity<StudentDTO> getStudentById(@Valid @PathVariable Integer id) {
