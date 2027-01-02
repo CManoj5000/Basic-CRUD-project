@@ -1,13 +1,12 @@
 package com.example.demo.Service;
 
-import java.util.Optional;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.DTO.StudentDTO;
 import com.example.demo.DTO.StudentRequestDTO;
+import com.example.demo.Entity.IDCard;
 import com.example.demo.Entity.Student;
 import com.example.demo.Exceptions.StudentNotFoundException;
 import com.example.demo.Repository.Repo;
@@ -54,20 +53,32 @@ public class StudentService {
     // Create student
     public StudentDTO createStudent(StudentRequestDTO student) {
 
-        Student newStudent = new Student(
-                null,
-                student.getName(),
-                student.getPhone_no(),
-                null,
-                student.getEmail(),
-                student.getBranch()
-        );
+    Student newStudent = new Student();
 
-        Student savedStudent = repo.save(newStudent);
+    newStudent.setName(student.getName());
+    newStudent.setPhone_no(student.getPhone_no());
+    newStudent.setEmail(student.getEmail());
+    newStudent.setBranch(student.getBranch());
 
-        return convertToDTO(savedStudent);
+    Student savedStudent = repo.save(newStudent);
+
+    return convertToDTO(savedStudent);
+}
+
+//Assign IDCard to Student
+    public StudentDTO assignIDCardToStudent(int studentId, Long idCardId) {
+        Student student = repo.findById(studentId)
+                .orElseThrow(() ->
+                        new StudentNotFoundException(
+                                "Student not found with id: " + studentId));
+
+        student.setIdCard(new IDCard());
+        student.getIdCard().setId(idCardId);
+
+        Student updatedStudent = repo.save(student);
+
+        return convertToDTO(updatedStudent);
     }
-
     // Update student
     public StudentDTO updateStudent(
             int id, StudentRequestDTO updatedStudent) {
@@ -96,5 +107,9 @@ public class StudentService {
 
         repo.deleteById(id);
         return true;
+    }
+
+    public StudentDTO assignIdCardToStudent(Integer studentId, Long idCardId) {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 }
